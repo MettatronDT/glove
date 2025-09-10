@@ -1,74 +1,101 @@
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+ const SplashScreen({super.key});
 
   @override
   SplashScreenState createState() => SplashScreenState();
 }
 
-class SplashScreenState extends State<SplashScreen> {
-  double _opacity = 0.0;
+class SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _opacityAnim;
+  late Animation<double> _scaleAnim;
 
   @override
   void initState() {
     super.initState();
 
-    Future.delayed(Duration(milliseconds: 500), () {
-      setState(() => _opacity = 1.0);
-    });
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(seconds: 2),
+    );
 
-    Future.delayed(Duration(milliseconds: 4000), () {
-      setState(() => _opacity = 0.0);
-    });
+    _opacityAnim = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
+    );
 
-    Future.delayed(Duration(milliseconds: 5000), () {
+    _scaleAnim = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
+    );
+
+    _controller.forward();
+
+    Future.delayed(Duration(seconds: 5), () {
       Navigator.pushReplacementNamed(context, '/home');
     });
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
+
     return Scaffold(
-      backgroundColor: Colors.deepPurpleAccent[700],
-      body: AnimatedOpacity(
-        opacity: _opacity,
-        duration: Duration(milliseconds: 1000),
-        curve: Curves.easeInOut,
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: Colors.indigoAccent[200],
-                        shape: BoxShape.circle,
-                      ),
-                      child: CircleAvatar(
-                        radius: width / 3,
-                        backgroundColor: Colors.blue,
-                        backgroundImage: AssetImage("assets/images/splash.png"),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                bottom: 40,
-                left: 0,
-                right: 0,
-                child: Text(
-                  'Desenvolvido por MettatronDT',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.grey),
-                ),
-              ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.indigo.shade700,
+              Colors.deepPurple.shade400,
             ],
+          ),
+        ),
+        child: Center(
+          child: FadeTransition(
+            opacity: _opacityAnim,
+            child: ScaleTransition(
+              scale: _scaleAnim,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    radius: width / 3,
+                    backgroundColor: Colors.white,
+                    child: Padding(
+                      padding: EdgeInsets.all(30.0),
+                      child: Image.asset("assets/images/splash.png"),
+                    ),
+                  ),
+                 SizedBox(height: 30),
+                  Text(
+                    "Glove",
+                    style: TextStyle(
+                      fontSize: 22,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                 SizedBox(height: 10),
+                  Text(
+                    "Organize seu rendimento de forma simples",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

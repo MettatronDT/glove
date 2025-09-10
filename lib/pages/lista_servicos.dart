@@ -33,7 +33,7 @@ class _ListaServicosState extends State<ListaServicos> {
 
   final datetimeFormatter = MaskTextInputFormatter(
     mask: '##/##/####',
-    filter: { "#": RegExp(r'[0-9]') },
+    filter: {"#": RegExp(r'[0-9]')},
     type: MaskAutoCompletionType.lazy,
   );
 
@@ -121,12 +121,13 @@ class _ListaServicosState extends State<ListaServicos> {
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(tituloDialogo),
         content: SizedBox(
           width: MediaQuery.of(context).size.width * 0.8,
           height: MediaQuery.of(context).size.height * 0.25,
           child: Column(
-            spacing: 10,
+            spacing: 15,
             children: [
               CtextField(
                 label: "Titulo",
@@ -156,13 +157,15 @@ class _ListaServicosState extends State<ListaServicos> {
           ),
         ),
         actions: [
-          TextButton(
+          TextButton.icon(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+            icon: Icon(Icons.close, color: Colors.grey, size: 20),
+            label: Text('Cancelar', style: TextStyle(fontSize: 16)),
           ),
-          TextButton(
+          TextButton.icon(
             onPressed: onConfirm,
-            child: Text(servicoParaEditar == null ? 'Adicionar' : 'Salvar'),
+            icon: Icon(Icons.check_circle, color: Colors.deepPurple, size: 20),
+            label: Text(servicoParaEditar == null ? 'Adicionar' : 'Salvar', style: TextStyle(fontSize: 16)),
           ),
         ],
       ),
@@ -182,21 +185,17 @@ class _ListaServicosState extends State<ListaServicos> {
         final confirmacao = await showDialog<bool>(
           context: context,
           builder: (_) => AlertDialog(
-            title: const Text('Confirmar Exclusão'),
-            content: Text(
-              'Deseja realmente excluir o serviço "${servico['titulo']}"?',
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Text('Confirmar Exclusão'),
+            content: Text('Deseja realmente excluir o serviço "${servico['titulo']}"?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancelar'),
+                child: Text('Cancelar'),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text(
-                  'Excluir',
-                  style: TextStyle(color: Colors.red),
-                ),
+                child: Text('Excluir', style: TextStyle(color: Colors.red)),
               ),
             ],
           ),
@@ -221,7 +220,7 @@ class _ListaServicosState extends State<ListaServicos> {
           future: db.obterParesServico(servico['id'], mesAtual),
           builder: (_, snapshot) {
             if (!snapshot.hasData) {
-              return const SizedBox.shrink();
+              return SizedBox.shrink();
             }
             final prov = context.watch<ServicosProvider>();
             final ganhoDoServico = prov.ganhoServico(servico['id']);
@@ -230,39 +229,69 @@ class _ListaServicosState extends State<ListaServicos> {
                 : '${servico['dia_vr_mes'].toString().padLeft(2, '0')}/${mesAtual.split('/')[0]}';
 
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Card(
-                color: Colors.grey[200],
-                shadowColor: Colors.black,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                elevation: 4,
                 child: ListTile(
-                  title: Text(servico['titulo'], style: TextStyle(color: Colors.grey[850], fontWeight: FontWeight.bold, fontSize: 18)),
-                  subtitle: Text(
-                    '💲 Valor por par: ${_formatadorReal.format(servico['valor'])}'
-                    '\n📊 Total ganho desse mês: ${_formatadorReal.format(ganhoDoServico)}'
-                    '\n📆 Dia de fechamento do mês: $dataVirada',
-                    style: TextStyle(
-                      color: Colors.grey[700],
-                      fontSize: 14
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.deepPurpleAccent,
+                    child: Text(
+                      servico['titulo'].toString().substring(0, 1).toUpperCase(),
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
+                  ),
+                  title: Text(
+                    servico['titulo'],
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      color: Colors.indigo,
+                    ),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(Icons.bar_chart, size: 18, color: Colors.blue),
+                          const SizedBox(width: 6),
+                          Text(
+                            "Total ganho: ${_formatadorReal.format(ganhoDoServico)}",
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.monetization_on, size: 18, color: Colors.green),
+                          const SizedBox(width: 6),
+                          Text("Valor por par: ${_formatadorReal.format(servico['valor'])}"),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.calendar_month, size: 18, color: Colors.deepPurple),
+                          const SizedBox(width: 6),
+                          Text("Fechamento: $dataVirada"),
+                        ],
+                      ),
+                    ],
                   ),
                   trailing: PopupMenuButton(
                     itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'editar',
-                        child: Text("Editar"),
-                      ),
-                      PopupMenuItem(
-                        value: 'excluir',
-                        child: Text("Excluir"),
-                      )
+                      const PopupMenuItem(value: 'editar', child: Text("Editar")),
+                      const PopupMenuItem(value: 'excluir', child: Text("Excluir")),
                     ],
                     onSelected: (selecao) {
                       abrirDialogEditarExcluir(servico, selecao);
-                    }
+                    },
                   ),
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => Servico(servico: servico),)
+                    MaterialPageRoute(builder: (_) => Servico(servico: servico)),
                   ),
                 ),
               ),
@@ -274,42 +303,49 @@ class _ListaServicosState extends State<ListaServicos> {
   }
 
   Widget body() {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _servicosFuture,
-      builder: (_, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Colors.grey[100]!],
+        ),
+      ),
+      child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _servicosFuture,
+        builder: (_, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          }
 
-        if (snapshot.hasError) {
-          return const Center(child: Text('Erro ao carregar serviços.'));
-        }
+          if (snapshot.hasError) {
+            return Center(child: Text('Erro ao carregar serviços.'));
+          }
 
-        final lista = snapshot.data ?? [];
+          final lista = snapshot.data ?? [];
 
-        if (lista.isEmpty) {
-          return const Center(child: Text('Nenhum serviço adicionado.'));
-        }
+          if (lista.isEmpty) {
+            return Center(child: Text('Nenhum serviço adicionado.'));
+          }
 
-        return SafeArea(child: listaServicos(lista));
-      },
+          return SafeArea(child: listaServicos(lista));
+        },
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CappBar(
-        title: "Lista de serviços",
-        context: context
-      ),
-      floatingActionButton: FloatingActionButton(
+      appBar: CappBar(title: "Lista de serviços", context: context),
+      floatingActionButton: FloatingActionButton.extended(
         tooltip: 'Adicionar Serviço',
         backgroundColor: Colors.pinkAccent,
         onPressed: () {
           exibirDialogAdicionarEditarServico(tituloDialogo: 'Adicionar Serviço');
         },
-        child: const Icon(Icons.add, color: Colors.white),
+        icon: Icon(Icons.add, color: Colors.white),
+        label: Text("Serviço", style: TextStyle(color: Colors.white)),
       ),
       body: body(),
     );
